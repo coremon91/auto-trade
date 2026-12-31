@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import io
+import threading
 import time
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
@@ -16,10 +17,26 @@ REST = "https://fapi.binance.com"
 COLS = ["ts", "o", "h", "l", "c", "v"]
 
 
+_local = threading.local()
+
+
+def http_get(url: str, **kw) -> requests.Response:
+    """requests.get with one kept-alive connection per thread, retried when the connection drops."""
+    if not hasattr(_local, "s"):
+        _local.s = requests.Session()
+    for a in range(5):
+        try:
+            return _local.s.get(url, timeout=30, **kw)
+        except requests.ConnectionError:
+            if a == 4:
+                raise
+            time.sleep(2 ** a)
+
+
 def _zip(url: str) -> pd.DataFrame | None:
     for a in range(5):
         try:
-            r = requests.get(url, timeout=30)
+            r = http_get(url)
             if r.status_code == 404:
                 return None
             r.raise_for_status()
