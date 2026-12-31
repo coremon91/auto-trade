@@ -44,7 +44,7 @@ def load_state(root: Path, strategies: str, equity: float, now: int) -> dict:
     if p.exists():
         return json.loads(p.read_text())
     root.mkdir(parents=True, exist_ok=True)
-    st = {"start": now // M15 * M15, "strategies": strategies, "params": asdict(Params(d_adx=25)), "risk": asdict(Risk(equity=equity))}
+    st = {"start": now // M15 * M15, "strategies": strategies, "params": asdict(Params()), "risk": asdict(Risk(equity=equity))}
     p.write_text(json.dumps(st, indent=1))
     return st
 

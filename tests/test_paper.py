@@ -2,7 +2,7 @@ import pandas as pd
 
 from btcbot import paper
 from btcbot.features import DAY, H1, M15
-from tests.test_btcbot import T0, walk
+from test_btcbot import T0, walk
 
 
 def test_incremental_updates_match_one_replay(tmp_path):
