@@ -94,6 +94,8 @@ def main(argv=None):
             m, res = update(root, st)
             print(report(m, res, st), flush=True)
         except requests.RequestException as e:
+            if getattr(e.response, "status_code", None) in (403, 451):
+                raise SystemExit("바이낸스가 이 지역이나 네트워크의 접속을 허용하지 않습니다. 재시도하지 않고 종료합니다.")
             if a.once:
                 raise
             print(f"시세를 받지 못했습니다. 1분 뒤 다시 시도합니다: {e}", flush=True)

@@ -11,6 +11,8 @@ python -m btcbot.backtest       # 백테스트 다시 실행
 python -m btcbot.multi          # 전략 D를 다른 코인 12개에 적용
 ```
 
+모의 거래는 바이낸스 API가 허용되는 지역의 컴퓨터에서 실행해야 합니다. 허용되지 않으면(HTTP 451) 안내를 출력하고 종료합니다.
+
 모의 거래 기록은 `data/paper/trades.csv`에 쌓입니다. 바이낸스 접속이 막힌 환경에서는 GitHub Actions의 `btc-backtest`를 수동 실행해 백테스트할 수 있습니다.
 
 ## 거래 규칙
