@@ -62,7 +62,8 @@ def verdict(dev: dict, val: dict, full: dict) -> str:
         return "too_few_trades"
     if dev["avgR"] <= 0 or val["avgR"] <= 0:
         return "fail"
-    return "pass" if full["ci95"][0] > 0 else "unproven"
+    # validation must show a real edge, not just break even, and the whole period must be clearly above zero
+    return "pass" if val["avgR"] >= 0.1 and full["ci95"][0] > 0 else "unproven"
 
 
 def main(argv=None):
