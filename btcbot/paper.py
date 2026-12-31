@@ -28,7 +28,7 @@ WARMUP = 150 * DAY
 
 
 def _update(path: Path, get, sym: str, itv: str, start: int) -> pd.DataFrame:
-    old = pd.read_csv(path) if path.exists() else None
+    old = pd.read_csv(path, float_precision="round_trip") if path.exists() else None
     new = get(sym, itv, int(old["ts"].iloc[-1]) + 1 if old is not None and len(old) else start)
     df = new if old is None else pd.concat([old, new], ignore_index=True) if len(new) else old
     df = df.drop_duplicates("ts").sort_values("ts")

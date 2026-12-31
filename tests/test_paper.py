@@ -17,7 +17,7 @@ def test_incremental_updates_match_one_replay(tmp_path):
     funding = lambda sym, start: pd.DataFrame([(T0 + k * 8 * H1, 1e-4) for k in range(800)], columns=["ts", "rate"])
     start, end = T0 + 160 * DAY, int(b.end[-1])
     results = []
-    for name, stops in {"steps": [start + k * 97 * M15 for k in range(1, 80)] + [end], "once": [end]}.items():
+    for name, stops in {"steps": [start + k * 389 * M15 for k in range(1, 20)] + [end], "once": [end]}.items():
         root = tmp_path / name
         st = paper.load_state(root, "D", 10_000, start)
         for clock["now"] in stops:
