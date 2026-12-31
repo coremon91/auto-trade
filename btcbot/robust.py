@@ -36,7 +36,7 @@ def one(job):
 def sleeve(job):
     days, off, stop = job
     p, t0 = _p, _p.at(FROM)
-    curve, _ = rebalance(p, p.c / lag(p.c, days * BARS_DAY) - 1, 30, t0, offset=off, stop=stop)
+    curve, _ = rebalance(p, p.c / lag(p.c, days * BARS_DAY) - 1, 30, t0, offset=off, stop=stop, max_stop=0.5)
     return job, np.r_[0, curve[1:] / curve[:-1] - 1]
 
 

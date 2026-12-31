@@ -113,8 +113,9 @@ def simulate(o, h, l, c, f, long, short, dist, trail, prio, t0, t1, tp_r, tp_fra
 
 
 class Panel:
-    def __init__(self, path: Path, drop=()):
-        z = np.load(path)
+    def __init__(self, z, drop=(), since=None):
+        """z: panel.npz or a dict of the same arrays. since: {symbol: ms} before which a coin may not be picked."""
+        z = np.load(z) if isinstance(z, (str, Path)) else z
         keep = ~np.isin(z["syms"], list(drop))
         self.ts, self.syms = z["ts"], z["syms"][keep]
         self.o, self.h, self.l, self.c, self.q, self.f = (z[k][:, keep] for k in "ohlcqf")
@@ -126,7 +127,10 @@ class Panel:
         tr = np.fmax(self.h, pc) - np.fmin(self.l, pc)
         atr = d(tr).ewm(alpha=1 / 14, adjust=False, min_periods=14, ignore_na=True).mean().to_numpy()
         self.atr = np.where(np.isnan(self.c), np.nan, atr)
-        self.liq = d(self.q).rolling(30 * BARS_DAY, min_periods=30 * BARS_DAY).mean().to_numpy()  # also means >= 30 days listed
+        self.liq = d(self.q).rolling(30 * BARS_DAY, min_periods=30 * BARS_DAY).mean().to_numpy(copy=True)  # also means >= 30 days listed
+        for j, x in enumerate(self.syms):
+            if since and x in since:
+                self.liq[self.ts < since[x], j] = np.nan
         x = np.where(np.isnan(self.liq), -1.0, self.liq)
         self.order = np.argsort(-x, axis=1, kind="stable")
         b = pd.Series(self.c[:, list(self.syms).index("BTCUSDT")])
@@ -200,10 +204,12 @@ def bleed(p, t0):
 
 
 def rebalance(p, score, topn, t0, every=7 * BARS_DAY, share=0.2, target=0.15, offset=0, cost=COST,
-              sides=(1, 1), stop=0.0):
+              sides=(1, 1), stop=0.0, max_stop=np.inf, log=None):
     """Long the best and short the worst `share` of the universe, sized by inverse volatility, rebalanced weekly.
 
-    `stop` closes a position until the next rebalance once it is that many daily standard deviations against its entry.
+    `stop` closes a position until the next rebalance once it is that many daily standard deviations against its entry
+    (at most `max_stop` of the entry price).
+    `log` collects (bar, "rebalance" | "stop" | "end", weights, entry prices, stop prices).
     """
     m, _ = p.top(topn)
     vol = roll(p.ret, 30 * BARS_DAY, "std") * np.sqrt(365 * BARS_DAY)
@@ -227,7 +233,9 @@ def rebalance(p, score, topn, t0, every=7 * BARS_DAY, share=0.2, target=0.15, of
                 new *= min(2.5, target / max(sigma.std() * np.sqrt(365 * BARS_DAY), 1e-6))
             cash *= 1 - np.abs(new - w).sum() * cost
             w = new
-            ent, lim = p.o[t].copy(), stop * vol[t - 1] / np.sqrt(365)
+            ent, lim = p.o[t].copy(), np.minimum(stop * vol[t - 1] / np.sqrt(365), max_stop)
+            if log is not None:
+                log.append((t, "rebalance", w.copy(), ent, ent * (1 - np.sign(w) * lim)))
         move = fwd[t]
         if stop:
             sd = np.sign(w)
@@ -241,9 +249,13 @@ def rebalance(p, score, topn, t0, every=7 * BARS_DAY, share=0.2, target=0.15, of
         cash *= 1 + r
         w = w * (1 + move) / (1 + r)
         if stop:
+            if log is not None and hit.any():
+                log.append((t, "stop", np.where(hit, w, 0), ent, lvl))
             w[hit] = 0
         curve[t - t0] = cash
     curve[-1] = cash
+    if log is not None:
+        log.append((T - 1, "end", w.copy(), ent, ent * (1 - np.sign(w) * lim)))
     return curve, []
 
 
