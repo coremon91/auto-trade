@@ -62,3 +62,13 @@ def test_coin_is_not_tradable_before_it_was_reviewed(account):
     m, _ = p.top(30)
     assert not m[p.ts < st["coins"]["C0USDT"], j].any() and m[-1, j]
     json.dumps(st)
+
+
+def test_weekend_quiet_contract_is_reported():
+    t = pd.date_range("2026-01-01", periods=400, freq="4h")
+    g = np.random.default_rng(0).normal(0, 0.01, (400, 2))
+    g[t.dayofweek >= 5, 1] *= 0.1
+    c = 100 * np.exp(g.cumsum(0))
+    z = {k: c.copy() for k in "ohlcq"} | {"f": c * 0, "ts": t.as_unit("ms").asi8, "syms": np.array(["BTCUSDT", "STOCKUSDT"])}
+    z["q"] = np.full_like(c, 5.0)
+    assert F.looks_like_stock(F.Panel(z)) == ["STOCKUSDT"]
