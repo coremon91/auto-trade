@@ -26,14 +26,13 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .forward import collect, day_ms, panel, write
-from .portfolio import BARS_DAY, NOT_CRYPTO, Panel
+from .forward import collect, day_ms, looks_like_stock, panel, write
+from .portfolio import BARS_DAY, NOT_CRYPTO, REUSED, Panel
 from .universe import symbols
 
 PARAMS = {"trigger": 51740.0, "exit": 46300.0, "floor": 40797.1, "look": 26, "days": 14, "topn": 30, "near": 0.95,
           "max_pos": 3, "atr": 3.0, "max_stop": 0.25, "reward": 3.0, "max_days": 60, "risk": 0.02, "max_lev": 5.0, "cost": 0.001,
           "min_order": {"BTCUSDT": 50, "ETHUSDT": 20, "LINKUSDT": 20, "LTCUSDT": 20}, "min_order_other": 5}
-REUSED = ["ANTUSDT", "NUUSDT", "MDTUSDT"]  # tickers of old coins that now belong to stock contracts
 
 
 def daily(p: Panel) -> dict:
@@ -150,6 +149,8 @@ def replay(p: Panel, st: dict):
 
 def report(root: Path, st: dict, notes: list[str]) -> str:
     p = panel(root, st)
+    if quiet := looks_like_stock(p):
+        notes.append("주식 토큰으로 의심되는 종목 (주말에 거의 안 움직임): " + " ".join(quiet))
     r = replay(p, st)
     if r is None:
         return "\n".join([f"모의 거래 시작일 {st['start']}의 시세를 기다리는 중입니다.", *notes])
@@ -193,7 +194,7 @@ def main():
             ap.error("--start and --krw are needed to create the account")
         skip = NOT_CRYPTO | set(REUSED)
         st = {"start": a.start, "equity": round(a.won / a.krw, 4), "krw": a.krw, "monthly": "none", "monthly_from": "", "params": PARAMS,
-              "coins": {s: 0 for s in symbols() if s not in skip}, "other": REUSED}
+              "coins": {s: 0 for s in symbols() if s not in skip}, "other": []}
     if a.monthly and a.monthly != st["monthly"]:
         if st["monthly"] != "none" and st["monthly_from"] <= f"{today:%Y-%m}":
             ap.error("monthly payments already ran; changing the mode would rewrite the record")
