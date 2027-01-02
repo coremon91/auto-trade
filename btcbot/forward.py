@@ -23,7 +23,7 @@ import pandas as pd
 
 from .data import ARCHIVE, _ms, _zip
 from .features import H4
-from .portfolio import BARS_DAY, NOT_CRYPTO, Panel, lag, rebalance
+from .portfolio import BARS_DAY, NOT_CRYPTO, REUSED, Panel, lag, rebalance
 from .universe import symbols
 
 WARMUP = 45  # days before the start: 30 days of volume and volatility, plus margin
@@ -75,7 +75,7 @@ def fetch_funding(month: str, syms: list[str]) -> pd.DataFrame | None:
 def collect(root: Path, st: dict, last: date) -> list[str]:
     """Store every finished day up to `last` that is published. Returns notes for the report."""
     notes = []
-    listed = [s for s in symbols() if s not in NOT_CRYPTO and s not in st["other"]]
+    listed = [s for s in symbols() if s not in NOT_CRYPTO and s not in REUSED and s not in st["other"]]
     new = [s for s in listed if s not in st["coins"]]
     if new:
         notes.append("검토 필요한 새 종목 (코인인지 확인 전까지 거래 대상에서 제외): " + " ".join(new))
@@ -152,8 +152,23 @@ def replay(p: Panel, st: dict):
     return pd.DataFrame({"time": p.time[t0:], "equity": eq}), ev, pos
 
 
+def looks_like_stock(p: Panel, limit: float = 0.45) -> list[str]:
+    """Coins move at weekends, stock contracts hardly do. In December 2026 the 25 lowest ratios were all stocks; BTC is at 0.63."""
+    sun = p.time.dayofweek == 6
+    wk = np.asarray((p.time.dayofweek == 5) | (sun & (p.time.hour < 20)))
+    a = pd.DataFrame(np.abs(p.ret), columns=p.syms)
+    a = a.loc[:, a.iloc[-30 * BARS_DAY:].notna().sum() >= 14 * BARS_DAY].iloc[-30 * BARS_DAY:]
+    wk = wk[-30 * BARS_DAY:]
+    r = a[wk].median() / a[~wk].median()
+    near, _ = p.top(80)  # the rest cannot be picked soon, and sleepy old coins live there
+    return sorted(s for s in r[r < limit].index if near[-1, list(p.syms).index(s)])
+
+
 def report(root: Path, st: dict, notes: list[str]) -> str:
-    got = replay(panel(root, st), st)
+    p = panel(root, st)
+    if quiet := looks_like_stock(p):
+        notes.append("주식 토큰으로 의심되는 종목 (주말에 거의 안 움직임): " + " ".join(quiet))
+    got = replay(p, st)
     if got is None:
         return "\n".join([f"모의 거래 시작일 {st['start']}의 시세를 기다리는 중입니다.", *notes])
     curve, ev, pos = got

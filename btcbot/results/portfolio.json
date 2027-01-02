@@ -1,5 +1,5 @@
 {
- "coins": 700,
+ "coins": 676,
  "spans": {
   "dev": [
    "2021-09-01",
@@ -4674,7 +4674,7 @@
     "family_median": true,
     "full_ci": true
    },
-   "median_val_sharpe": 0.897,
+   "median_val_sharpe": 0.912,
    "median_dev_sharpe": 0.231,
    "dev_val_rank_corr": 0.57,
    "variants": {
@@ -4710,17 +4710,17 @@
       "month_mean": -0.0002
      },
      "val": {
-      "sharpe": 0.1836,
-      "cagr": 0.0167,
+      "sharpe": 0.1774,
+      "cagr": 0.0157,
       "mdd": 0.1809,
-      "month_lo": -0.017,
-      "month_mean": 0.0026
+      "month_lo": -0.0172,
+      "month_mean": 0.0025
      },
      "full": {
-      "sharpe": 0.0583,
-      "cagr": -0.0041,
+      "sharpe": 0.0563,
+      "cagr": -0.0045,
       "mdd": 0.26,
-      "month_lo": -0.0109,
+      "month_lo": -0.011,
       "month_mean": 0.0008
      }
     },
@@ -4756,18 +4756,18 @@
       "month_mean": 0.013
      },
      "val": {
-      "sharpe": 1.4991,
-      "cagr": 0.2902,
+      "sharpe": 1.5235,
+      "cagr": 0.2959,
       "mdd": 0.1117,
-      "month_lo": 0.0053,
-      "month_mean": 0.0224
+      "month_lo": 0.0057,
+      "month_mean": 0.0228
      },
      "full": {
-      "sharpe": 1.1548,
-      "cagr": 0.201,
+      "sharpe": 1.1642,
+      "cagr": 0.203,
       "mdd": 0.1758,
-      "month_lo": 0.0049,
-      "month_mean": 0.0164
+      "month_lo": 0.005,
+      "month_mean": 0.0166
      }
     },
     "30d_top30": {
@@ -4802,18 +4802,18 @@
       "month_mean": 0.0006
      },
      "val": {
-      "sharpe": 1.0062,
-      "cagr": 0.1725,
+      "sharpe": 1.0365,
+      "cagr": 0.1787,
       "mdd": 0.2023,
-      "month_lo": -0.0085,
-      "month_mean": 0.015
+      "month_lo": -0.0082,
+      "month_mean": 0.0155
      },
      "full": {
-      "sharpe": 0.418,
-      "cagr": 0.058,
+      "sharpe": 0.4293,
+      "cagr": 0.0601,
       "mdd": 0.2508,
-      "month_lo": -0.0058,
-      "month_mean": 0.0059
+      "month_lo": -0.0057,
+      "month_mean": 0.006
      }
     },
     "60d_top30": {
@@ -4848,15 +4848,15 @@
       "month_mean": -0.0017
      },
      "val": {
-      "sharpe": 0.6588,
-      "cagr": 0.1004,
+      "sharpe": 0.6628,
+      "cagr": 0.1012,
       "mdd": 0.1361,
-      "month_lo": -0.0087,
+      "month_lo": -0.0086,
       "month_mean": 0.009
      },
      "full": {
-      "sharpe": 0.1687,
-      "cagr": 0.0144,
+      "sharpe": 0.1702,
+      "cagr": 0.0146,
       "mdd": 0.4227,
       "month_lo": -0.0088,
       "month_mean": 0.0022
@@ -4873,7 +4873,7 @@
     "family_median": true,
     "full_ci": false
    },
-   "median_val_sharpe": 0.804,
+   "median_val_sharpe": 0.807,
    "median_dev_sharpe": 0.55,
    "dev_val_rank_corr": -1.0,
    "variants": {
@@ -4909,18 +4909,18 @@
       "month_mean": 0.0052
      },
      "val": {
-      "sharpe": 1.4972,
-      "cagr": 0.2874,
+      "sharpe": 1.489,
+      "cagr": 0.2858,
       "mdd": 0.1684,
-      "month_lo": -0.0005,
-      "month_mean": 0.0229
+      "month_lo": -0.0007,
+      "month_mean": 0.0228
      },
      "full": {
-      "sharpe": 0.8183,
-      "cagr": 0.1287,
+      "sharpe": 0.8152,
+      "cagr": 0.1281,
       "mdd": 0.2216,
       "month_lo": -0.0018,
-      "month_mean": 0.0117
+      "month_mean": 0.0116
      }
     },
     "7d_top30": {
@@ -5001,18 +5001,18 @@
       "month_mean": 0.007
      },
      "val": {
-      "sharpe": 0.8655,
-      "cagr": 0.1371,
+      "sharpe": 0.8719,
+      "cagr": 0.1383,
       "mdd": 0.2027,
-      "month_lo": -0.0096,
+      "month_lo": -0.0095,
       "month_mean": 0.0124
      },
      "full": {
-      "sharpe": 0.6276,
-      "cagr": 0.092,
+      "sharpe": 0.6299,
+      "cagr": 0.0924,
       "mdd": 0.2713,
-      "month_lo": -0.0048,
-      "month_mean": 0.0089
+      "month_lo": -0.0047,
+      "month_mean": 0.009
      }
     }
    }
